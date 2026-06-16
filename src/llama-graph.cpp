@@ -1748,8 +1748,13 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
             } break;
         case LLM_FFN_RELU_SQR:
             if (has_gate) {
-                // TODO: add support for gated squared relu
-                GGML_ABORT("fatal error: gated squared relu not implemented");
+                // TERSE: gated squared ReLU expert FFN: down( relu(gate(x))^2 * up(x) ).
+                // Mirrors the dense build_ffn RELU_SQR + LLM_FFN_PAR path (relu, sqr, then * up).
+                // Previously unimplemented (GGML_ABORT) because no upstream MoE arch needed it.
+                cur = ggml_relu(ctx0, cur);
+                cur = ggml_sqr(ctx0, cur);
+                cur = ggml_mul(ctx0, cur, up);
+                cb(cur, "ffn_moe_relu_sqr_gated", il);
             } else {
                 cur = ggml_relu(ctx0, cur);
                 cur = ggml_sqr(ctx0, cur);

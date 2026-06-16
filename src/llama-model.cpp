@@ -103,6 +103,9 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
             return new llama_model_qwen3(params);
         case LLM_ARCH_QWEN3MOE:
             return new llama_model_qwen3moe(params);
+        // TERSE: instantiate the Terse model class (mirrors qwen3moe + deepseek2 aux-free routing)
+        case LLM_ARCH_TERSE:
+            return new llama_model_terse(params);
         case LLM_ARCH_QWEN3VL:
             return new llama_model_qwen3vl(params);
         case LLM_ARCH_QWEN3VLMOE:
@@ -2420,6 +2423,9 @@ llama_rope_type llama_model_rope_type(const llama_model * model) {
         case LLM_ARCH_LLAMA_EMBED:
         case LLM_ARCH_MAINCODER:
         case LLM_ARCH_GLM_DSA:
+        // TERSE: rope.py uses torch.view_as_complex on adjacent pairs (reshape [..., d/2, 2]),
+        // i.e. interleaved/GPT-J-style rotation == GGML_ROPE_TYPE_NORM (NOT NeoX like qwen3moe).
+        case LLM_ARCH_TERSE:
             return LLAMA_ROPE_TYPE_NORM;
 
         // the pairs of head values are offset by n_rot/2

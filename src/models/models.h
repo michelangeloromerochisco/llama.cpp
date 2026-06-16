@@ -554,6 +554,27 @@ struct llama_model_qwen3moe : public llama_model_base {
 };
 
 
+// TERSE: Terse-micro architecture.
+// Mirrors qwen3moe (GQA + per-head QK-norm + RoPE) but with three Terse-specific deltas:
+//   1. ReLU^2 FFN (LLM_FFN_RELU_SQR) for both dense layers and MoE experts (NOT SwiGLU).
+//   2. DeepSeek-V3 aux-free routing: top-k on (router_logits + exp_probs_b), softmax over the
+//      selected *biased* logits (SOFTMAX_WEIGHT semantics, weights gathered from biased logits).
+//   3. Mixed dense/MoE layers chosen per-layer (odd indices in the reference model). Dense vs MoE
+//      is detected from tensor presence (layer.ffn_gate_inp != nullptr => MoE).
+// Embeddings are tied (LM head reuses token_embd); no MTP head at inference.
+struct llama_model_terse : public llama_model_base {
+    llama_model_terse(const struct llama_model_params & params) : llama_model_base(params) {}
+    void load_arch_hparams(llama_model_loader & ml) override;
+    void load_arch_tensors(llama_model_loader & ml) override;
+
+    struct graph : public llm_graph_context {
+        graph(const llama_model & model, const llm_graph_params & params);
+    };
+
+    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+};
+
+
 struct llama_model_qwen3vl : public llama_model_base {
     llama_model_qwen3vl(const struct llama_model_params & params) : llama_model_base(params) {}
     void load_arch_hparams(llama_model_loader & ml) override;

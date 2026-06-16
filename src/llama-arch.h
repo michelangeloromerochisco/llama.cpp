@@ -143,6 +143,7 @@ enum llm_arch {
     LLM_ARCH_TALKIE,
     LLM_ARCH_MELLUM,
     LLM_ARCH_EAGLE3,
+    LLM_ARCH_TERSE, // TERSE: Terse-micro (BitNet-style ternary, MoE + dense, QK-norm, ReLU^2 FFN, aux-free routing)
     LLM_ARCH_UNKNOWN,
 };
 
